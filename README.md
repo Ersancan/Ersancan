@@ -2,12 +2,15 @@
 
 Eski PC için hazırlandı: Intel i5-3330 + GeForce 9500 GT (2008), OpenGL 3.3.
 
-## Hazır dosyalar (`dist/`)
+## İndir (doğrudan link, giriş gerekmez)
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `DusukPC-1.21.11.mrpack` | Tek tıkla kurulum (Prism Launcher, Modrinth App, ATLauncher). Modları Modrinth'ten kendisi indirir. |
-| `dusukpc-1.0.0.jar` | Sadece benim modum. Mevcut Fabric kurulumunun `mods` klasörüne atılır. |
+| [**DusukPC-Kurulum-1.21.11.zip**](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/DusukPC-Kurulum-1.21.11.zip) | Her launcher için. İçindeki `mods` klasörünün içeriğini oyunun `mods` klasörüne at. Adımlar zip içindeki `KURULUM.txt` dosyasında. |
+| [DusukPC-1.21.11.mrpack](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/DusukPC-1.21.11.mrpack) | Prism Launcher / Modrinth App için tek tıkla kurulum. Modları Modrinth'ten kendisi indirir. |
+| [dusukpc-1.0.0.jar](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/dusukpc-1.0.0.jar) | Sadece benim modum. |
+
+Entity Culling'in lisansı yeniden dağıtıma izin vermediği için kurulum zip'inde yok; `KURULUM.txt` içinde resmi Modrinth linki var (isteğe bağlı). .mrpack içinde Modrinth'ten indirilir.
 
 ## Mod ne yapıyor
 
