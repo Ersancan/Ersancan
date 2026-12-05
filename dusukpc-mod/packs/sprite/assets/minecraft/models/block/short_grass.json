@@ -1,0 +1,101 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#cross",
+  "cross": "minecraft:block/short_grass"
+ },
+ "elements": [
+  {
+   "from": [
+    0.8,
+    0.0,
+    8
+   ],
+   "to": [
+    15.2,
+    14.0,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      2.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#cross",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      0.0,
+      2.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#cross",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    0.0,
+    0.8
+   ],
+   "to": [
+    8,
+    14.0,
+    15.2
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      2.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#cross",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      0.0,
+      2.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#cross",
+     "tintindex": 0
+    }
+   }
+  }
+ ]
+}

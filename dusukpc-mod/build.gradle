@@ -38,9 +38,10 @@ def packTask = { String dirName, String zipName ->
 }
 packTask('ekinler', 'DusukPC-Ekinler.zip')
 packTask('cimsiz', 'DusukPC-Cimsiz.zip')
+packTask('sprite', 'DusukPC-Sprite.zip')
 
 processResources {
-    dependsOn 'zip_ekinler', 'zip_cimsiz'
+    dependsOn 'zip_ekinler', 'zip_cimsiz', 'zip_sprite'
     from(layout.buildDirectory.dir('packs'))
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {

@@ -89,6 +89,7 @@ Ayarlar: config/dusukpc.properties (ilk acilistan sonra olusur)
   seviye=ekstrem|dengeli
   tam_ekran_cozunurlugu=1280x720 | 1024x768 | 800x600 | kapali
   fps_siniri=120
+  sprite_kirpma=false  -> bitki modellerini kirpmayi kapatir
   basit_ekinler=false  -> ekinler normal gorunur
   cimleri_gizle=false  -> cimler tekrar gorunur
 

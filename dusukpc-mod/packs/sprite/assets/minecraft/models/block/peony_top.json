@@ -1,0 +1,97 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#cross",
+  "cross": "minecraft:block/peony_top"
+ },
+ "elements": [
+  {
+   "from": [
+    1.7,
+    0.0,
+    8
+   ],
+   "to": [
+    14.3,
+    12.0,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      1.0,
+      4.0,
+      15.0,
+      16.0
+     ],
+     "texture": "#cross"
+    },
+    "south": {
+     "uv": [
+      1.0,
+      4.0,
+      15.0,
+      16.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    0.0,
+    1.7
+   ],
+   "to": [
+    8,
+    12.0,
+    14.3
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      1.0,
+      4.0,
+      15.0,
+      16.0
+     ],
+     "texture": "#cross"
+    },
+    "east": {
+     "uv": [
+      1.0,
+      4.0,
+      15.0,
+      16.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  }
+ ]
+}

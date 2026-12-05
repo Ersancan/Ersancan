@@ -35,6 +35,9 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
     static final String PACK_EKIN = "DusukPC-Ekinler.zip";
     static final String PACK_CIM = "DusukPC-Cimsiz.zip";
+    /** Bitki/ekin modellerini doku sinirina kirpar. 1.21.11 dokularindan uretildi, sadece o surumde acilir. */
+    static final String PACK_SPRITE = "DusukPC-Sprite.zip";
+    static final String SPRITE_MC_VERSION = "1.21.11";
     static final Pattern RESOLUTION = Pattern.compile("(\\d{3,4})x(\\d{3,4})");
 
     @Override
@@ -56,6 +59,9 @@ public final class DusukPC implements PreLaunchEntrypoint {
         Files.createDirectories(packDir);
         installPack(PACK_EKIN, packDir);
         installPack(PACK_CIM, packDir);
+        installPack(PACK_SPRITE, packDir);
+        String mcVersion = fl.getModContainer("minecraft")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
 
         Path optionsFile = gameDir.resolve("options.txt");
         OptionsFile opts = OptionsFile.load(optionsFile);
@@ -80,7 +86,9 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
         // Paketleri ac/kapat (seviye cimleri_gizle'yi degistirmis olabilir, o yuzden en son)
         List<String> packs = opts.getStringList("resourcePacks");
+        // Sira onemli: listenin sonundaki paket en ustte. Cim gizleme, sprite kirpmanin ustunde olmali.
         setPack(packs, "file/" + PACK_EKIN, cfg.bool("basit_ekinler"));
+        setPack(packs, "file/" + PACK_SPRITE, cfg.bool("sprite_kirpma") && SPRITE_MC_VERSION.equals(mcVersion));
         setPack(packs, "file/" + PACK_CIM, cfg.bool("cimleri_gizle"));
         opts.setStringList("resourcePacks", packs);
         List<String> incompatible = opts.getStringList("incompatibleResourcePacks");
@@ -90,9 +98,8 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
         opts.save();
         cfg.save();
-        LOG.info("[DusukPC] Hazir. Seviye: {}, cozunurluk: {}, FPS siniri: {}, basit ekinler: {}, cimler gizli: {}",
-                cfg.get("seviye"), cfg.get("tam_ekran_cozunurlugu"), cfg.get("fps_siniri"),
-                cfg.bool("basit_ekinler"), cfg.bool("cimleri_gizle"));
+        LOG.info("[DusukPC] Hazir. MC {}, seviye: {}, cozunurluk: {}, FPS siniri: {}, paketler: {}",
+                mcVersion, cfg.get("seviye"), cfg.get("tam_ekran_cozunurlugu"), cfg.get("fps_siniri"), packs);
     }
 
     /** seviye=dengeli|ekstrem: config'te degistiginde (veya her_acilista_uygula=true ise) uygulanir. */
@@ -228,6 +235,7 @@ public final class DusukPC implements PreLaunchEntrypoint {
                 {"fps_siniri", "120"},
                 {"cozunurluk_olcegi", "0.75"},
                 {"basit_ekinler", "true"},
+                {"sprite_kirpma", "true"},
                 {"cimleri_gizle", "false"},
                 {"hafif_ayarlar", "true"},
                 {"her_acilista_uygula", "false"},
@@ -273,6 +281,7 @@ public final class DusukPC implements PreLaunchEntrypoint {
             sb.append("# fps_siniri=120 (10-260, 260 = sinirsiz)\n");
             sb.append("# cozunurluk_olcegi=0.75 (sadece RenderScale modu yukluyse: 0.5 = dunya yari cozunurlukte cizilir)\n");
             sb.append("# basit_ekinler=true -> bugday/havuc/patates/pancar 8 yerine 4 yuzeyle cizilir\n");
+            sb.append("# sprite_kirpma=true -> bitki/cicek/ekin modelleri dokunun dolu kismina kirpilir, gorunum ayni (sadece 1.21.11)\n");
             sb.append("# cimleri_gizle=true -> cim, egrelti ve calilar hic cizilmez\n");
             sb.append("# hafif_ayarlar=false -> mod hicbir oyun ayarina dokunmaz\n");
             sb.append("# her_acilista_uygula=true -> seviye ayarlarini her acilista tekrar yazar\n");

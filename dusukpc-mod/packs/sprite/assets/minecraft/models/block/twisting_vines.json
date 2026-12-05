@@ -1,0 +1,97 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#cross",
+  "cross": "minecraft:block/twisting_vines"
+ },
+ "elements": [
+  {
+   "from": [
+    3.5,
+    0.0,
+    8
+   ],
+   "to": [
+    12.5,
+    15.0,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      3.0,
+      1.0,
+      13.0,
+      16.0
+     ],
+     "texture": "#cross"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      1.0,
+      13.0,
+      16.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    0.0,
+    3.5
+   ],
+   "to": [
+    8,
+    15.0,
+    12.5
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      3.0,
+      1.0,
+      13.0,
+      16.0
+     ],
+     "texture": "#cross"
+    },
+    "east": {
+     "uv": [
+      3.0,
+      1.0,
+      13.0,
+      16.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  }
+ ]
+}

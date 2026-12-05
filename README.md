@@ -8,25 +8,26 @@ Eski PC için hazırlandı: Intel i5-3330 + GeForce 9500 GT (2008), OpenGL 3.3.
 |---|---|
 | [**DusukPC-Kurulum-1.21.11.zip**](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/DusukPC-Kurulum-1.21.11.zip) | Her launcher için. İçindeki `mods` klasörünün içeriğini oyunun `mods` klasörüne at. Adımlar zip içindeki `KURULUM.txt` dosyasında. |
 | [DusukPC-1.21.11.mrpack](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/DusukPC-1.21.11.mrpack) | Prism Launcher / Modrinth App için tek tıkla kurulum. Modları Modrinth'ten kendisi indirir. |
-| [dusukpc-1.2.0.jar](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/dusukpc-1.2.0.jar) | Sadece benim modum. |
+| [dusukpc-1.3.0.jar](https://github.com/Ersancan/Ersancan/raw/ccr-abaa1736-7zlb8o/dist/dusukpc-1.3.0.jar) | Sadece benim modum. |
 
 Entity Culling'in lisansı yeniden dağıtıma izin vermediği için kurulum zip'inde yok; `KURULUM.txt` içinde resmi Modrinth linki var (isteğe bağlı). .mrpack içinde Modrinth'ten indirilir.
 
-## Mod ne yapıyor (1.2.0)
+## Mod ne yapıyor (1.3.0)
 
 1. **Ekinleri yarı yüzeyle çizer.** Buğday, havuç, patates, pancar ve nether wart normalde blok başına 8 yüzeyle çizilir. Mod bunu 4'e indirir (fidan gibi "X" şekli).
-2. **Ekstrem seviye (varsayılan):**
+2. **Sprite kırpma (1.3.0, sadece 1.21.11):** Çiçek, fidan, mantar, ekin, çim gibi 90 bitki modeli, dokunun gerçekten dolu olan bölgesine kırpılır. Görünüm aynı kalır; ekran kartı dokunun boş, şeffaf kısmını hiç çizmez. Toplamda çizilen sprite alanı vanilyanın yaklaşık %47'si (ekinlerin ilk evreleri %14, çiçekler %20-40). Bu kartta şeffaf pikseller pahalı: her biri doku okuma + atma işlemi gerektiriyor ve arkadaki pikselleri erken eleme özelliğini kapatıyor.
+3. **Ekstrem seviye (varsayılan):**
    - Yumuşak ışık kapalı. Meşale koyunca veya blok kırınca parça yeniden çizilirken ışık hesabı çok hafifler. Işıktaki takılmanın sebebi bu.
    - Görüş mesafesi 4, varlık mesafesi %50.
    - Hava efekti yarıçapı en az, portal/bulantı efektleri kapalı.
    - Çimler gizli.
    - Opak yapraklar, bulut, vinyet, doku filtresi, biyom geçişi ve gölgeler kapalı.
    - Parçacık en az, mipmap kapalı, VSync kapalı.
-3. **1280x720 gerçek tam ekran.** Pencere modunda Windows her kareyi bir kez daha kopyalıyor; tam ekran bunu atlar, 720p de ekran kartının çizdiği pikseli yarıdan aza indirir. Pencereye dönmek için F11.
-4. **FPS sınırı 120.**
-5. **Deneysel: RenderScale ile alt çözünürlük.** Dünya ekranın %75'i (istersen %50'si) çözünürlükte çizilir, menüler net kalır. FSR seçeneği her zaman kapalı yazılır, çünkü OpenGL 4.2 ister ve bu kartta çalışmaz.
-6. **Ayarlarına saygı:** Her ayar sadece `config/dusukpc.properties` içinde değiştirildiğinde oyuna yazılır. Oyun içinde yaptığın değişiklikleri ezmez.
-7. **Minecraft koduna dokunmaz.** Sadece `options.txt`, `resourcepacks` ve ayar dosyalarıyla çalışır. Bir hata olursa log'a yazar ve oyun normal açılır.
+4. **1280x720 gerçek tam ekran.** Pencere modunda Windows her kareyi bir kez daha kopyalıyor; tam ekran bunu atlar, 720p de ekran kartının çizdiği pikseli yarıdan aza indirir. Pencereye dönmek için F11.
+5. **FPS sınırı 120.**
+6. **Deneysel: RenderScale ile alt çözünürlük.** Dünya ekranın %75'i (istersen %50'si) çözünürlükte çizilir, menüler net kalır. FSR seçeneği her zaman kapalı yazılır, çünkü OpenGL 4.2 ister ve bu kartta çalışmaz.
+7. **Ayarlarına saygı:** Her ayar sadece `config/dusukpc.properties` içinde değiştirildiğinde oyuna yazılır. Oyun içinde yaptığın değişiklikleri ezmez.
+8. **Minecraft koduna dokunmaz.** Sadece `options.txt`, `resourcepacks` ve ayar dosyalarıyla çalışır. Bir hata olursa log'a yazar ve oyun normal açılır.
 
 ## Paketteki diğer modlar
 
@@ -47,7 +48,7 @@ Dynamic FPS, oyun arka plandayken veya simge durumundayken FPS'i düşürür.
 
 ## Hâlâ düşükse: ekran kartı tarafı
 
-1. **NVIDIA Denetim Masası > 3D ayarlarını yönet:** Kenar yumuşatma (antialiasing) "Uygulama kontrollü" veya "Kapalı", Anizotropik filtreleme "Uygulama kontrollü", Doku filtreleme kalitesi "Yüksek performans", Güç yönetimi "Maksimum performansı tercih et". Biri daha önce kenar yumuşatmayı zorla açtıysa bu tek başına FPS'i yarıya indirir.
+1. **NVIDIA Denetim Masası > 3D ayarlarını yönet:** Kenar yumuşatma (antialiasing) "Uygulama kontrollü" veya "Kapalı", Anizotropik filtreleme "Uygulama kontrollü", Doku filtreleme kalitesi "Yüksek performans", Güç yönetimi "Maksimum performansı tercih et". **Kenar yumuşatma - Şeffaflık: Kapalı.** Bu ayar sadece çim/bitki gibi şeffaf dokuları birkaç kat fazla hesaplatır; açıksa sprite'lara bakınca FPS'in çökmesinin doğrudan sebebi olabilir. Biri daha önce kenar yumuşatmayı zorla açtıysa bu tek başına FPS'i yarıya indirir.
 2. **Isınma:** 2008 kartlarında fan tozlanır, termal macun kurur; kart ısınınca kendini yavaşlatır. Oyun açıkken HWMonitor gibi bir programla GPU sıcaklığına bak. 90 °C üstü ise kartın fan ve tozunun temizlenmesi gerekir.
 3. **Daha düşük çözünürlük:** `tam_ekran_cozunurlugu=1024x768` veya `800x600` yap (görüntü ekrana yayılır). RenderScale kullanıyorsan `cozunurluk_olcegi=0.5`.
 
@@ -62,6 +63,7 @@ seviye=ekstrem                  # ekstrem | dengeli (dengeli: yumuşak ışık a
 tam_ekran_cozunurlugu=1280x720  # 1280x720 | 1024x768 | 800x600 | kapali (pencere)
 fps_siniri=120                  # 10-260, 260 = sınırsız
 cozunurluk_olcegi=0.75          # sadece RenderScale yüklüyse; 0.5 = en çok FPS
+sprite_kirpma=true              # false: bitki modelleri kırpılmaz
 basit_ekinler=true              # false: ekinler normal görünür
 cimleri_gizle=true              # false: çimler görünür
 hafif_ayarlar=true              # false: mod hiçbir oyun ayarına dokunmaz
@@ -70,7 +72,7 @@ her_acilista_uygula=false
 
 Bir ayarı değiştirip oyunu yeniden başlattığında sadece o ayar yeniden uygulanır.
 
-Tamamen kaldırmak için `dusukpc-1.2.0.jar` dosyasını sil. `resourcepacks` içindeki `DusukPC-*.zip` dosyaları kalır ama kapalı olur.
+Tamamen kaldırmak için `dusukpc-1.3.0.jar` dosyasını sil. `resourcepacks` içindeki `DusukPC-*.zip` dosyaları kalır ama kapalı olur.
 
 ## Dürüst beklenti
 
@@ -83,8 +85,9 @@ Tamamen kaldırmak için `dusukpc-1.2.0.jar` dosyasını sil. `resourcepacks` i�
 
 ```
 cd dusukpc-mod && ./gradlew build
-python3 modpack/build_mrpack.py 1.21.11 dusukpc-mod/build/libs/dusukpc-1.2.0.jar dist/
-python3 modpack/build_kurulum_zip.py dist/DusukPC-1.21.11.mrpack dusukpc-mod/build/libs/dusukpc-1.2.0.jar dist/
+python3 dusukpc-mod/tools/gen_sprite_pack.py <client-1.21.11.jar> dusukpc-mod/packs/sprite   # sadece doku degisirse
+python3 modpack/build_mrpack.py 1.21.11 dusukpc-mod/build/libs/dusukpc-1.3.0.jar dist/
+python3 modpack/build_kurulum_zip.py dist/DusukPC-1.21.11.mrpack dusukpc-mod/build/libs/dusukpc-1.3.0.jar dist/
 ```
 
 Mod sadece Fabric Loader API'sine karşı derlenir, Minecraft sınıflarına bağımlı değildir. Bu yüzden aynı jar birden fazla sürümde çalışır.

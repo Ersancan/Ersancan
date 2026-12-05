@@ -1,0 +1,97 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#cross",
+  "cross": "minecraft:block/pale_hanging_moss_tip"
+ },
+ "elements": [
+  {
+   "from": [
+    0.8,
+    2.0,
+    8
+   ],
+   "to": [
+    15.2,
+    16.0,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      16.0,
+      14.0
+     ],
+     "texture": "#cross"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.0,
+      16.0,
+      14.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    2.0,
+    0.8
+   ],
+   "to": [
+    8,
+    16.0,
+    15.2
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      0.0,
+      16.0,
+      14.0
+     ],
+     "texture": "#cross"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      0.0,
+      16.0,
+      14.0
+     ],
+     "texture": "#cross"
+    }
+   }
+  }
+ ]
+}

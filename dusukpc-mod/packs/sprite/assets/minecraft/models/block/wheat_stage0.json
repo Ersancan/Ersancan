@@ -1,0 +1,97 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#crop",
+  "crop": "minecraft:block/wheat_stage0"
+ },
+ "elements": [
+  {
+   "from": [
+    2.6,
+    -1.0,
+    8
+   ],
+   "to": [
+    13.4,
+    2.0,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "north": {
+     "uv": [
+      2.0,
+      13.0,
+      14.0,
+      16.0
+     ],
+     "texture": "#crop"
+    },
+    "south": {
+     "uv": [
+      2.0,
+      13.0,
+      14.0,
+      16.0
+     ],
+     "texture": "#crop"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    -1.0,
+    2.6
+   ],
+   "to": [
+    8,
+    2.0,
+    13.4
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   },
+   "shade": false,
+   "shade_direction_override": "up",
+   "faces": {
+    "west": {
+     "uv": [
+      2.0,
+      13.0,
+      14.0,
+      16.0
+     ],
+     "texture": "#crop"
+    },
+    "east": {
+     "uv": [
+      2.0,
+      13.0,
+      14.0,
+      16.0
+     ],
+     "texture": "#crop"
+    }
+   }
+  }
+ ]
+}
