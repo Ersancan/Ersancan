@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "DusukPC: kisa/uzun cim, egrelti ve calilar gizlenir (en yuksek FPS)",
+    "min_format": 75,
+    "max_format": 999
+  }
+}

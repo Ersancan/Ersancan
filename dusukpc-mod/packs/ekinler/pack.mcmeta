@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "DusukPC: ekinler 8 yerine 4 yuzeyle cizilir (daha az GPU yuku)",
+    "min_format": 75,
+    "max_format": 999
+  }
+}

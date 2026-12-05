@@ -1,0 +1,53 @@
+// DusukPC: Minecraft koduna dokunmayan, surumden bagimsiz bir Fabric modu.
+// Sadece Fabric Loader API'si ile derlenir; bu sayede ayni jar 1.21.11 ve 26.x'te calisir.
+plugins {
+    id 'java'
+}
+
+group = 'net.ersancan'
+version = project.mod_version
+base { archivesName = 'dusukpc' }
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
+    compileOnly 'org.slf4j:slf4j-api:2.0.9'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+// Kaynak paket klasorlerini zip'leyip jar'in icine koy.
+def packTask = { String dirName, String zipName ->
+    tasks.register("zip_${dirName}", Zip) {
+        from("packs/${dirName}")
+        archiveFileName = zipName
+        destinationDirectory = layout.buildDirectory.dir("packs/dusukpc/packs")
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+}
+packTask('ekinler', 'DusukPC-Ekinler.zip')
+packTask('cimsiz', 'DusukPC-Cimsiz.zip')
+
+processResources {
+    dependsOn 'zip_ekinler', 'zip_cimsiz'
+    from(layout.buildDirectory.dir('packs'))
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from('../LICENSE') { rename { "LICENSE_dusukpc" } }
+}

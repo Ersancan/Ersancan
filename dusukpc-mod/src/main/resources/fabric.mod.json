@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "dusukpc",
+  "version": "${version}",
+  "name": "DusukPC Boost",
+  "description": "Eski/zayif ekran kartlari icin: bugday, havuc, patates gibi ekinleri yari yuzeyle cizer (isteğe bagli cimleri gizler) ve ilk acilista hafif grafik ayarlarini uygular. Minecraft koduna dokunmaz.",
+  "authors": ["Ersancan"],
+  "license": "MIT",
+  "icon": "assets/dusukpc/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": ["net.ersancan.dusukpc.DusukPC"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.21.11",
+    "java": ">=21"
+  },
+  "recommends": {
+    "sodium": "*"
+  }
+}

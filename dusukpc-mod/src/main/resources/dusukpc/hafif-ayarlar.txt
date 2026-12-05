@@ -1,0 +1,20 @@
+# DusukPC: zayif ekran karti (GeForce 9500 GT sinifi) icin options.txt degerleri.
+# Sadece ilk acilista bir kez uygulanir; sonra oyun icinden istediginiz gibi degistirebilirsiniz.
+graphicsPreset:"custom"
+renderDistance:6
+simulationDistance:5
+cutoutLeaves:false
+improvedTransparency:false
+chunkSectionFadeInTime:0.0
+renderClouds:"false"
+weatherRadius:5
+vignette:false
+textureFiltering:0
+biomeBlendRadius:0
+entityShadows:false
+particles:2
+entityDistanceScaling:0.75
+prioritizeChunkUpdates:0
+enableVsync:false
+maxFps:60
+menuBackgroundBlurriness:0
