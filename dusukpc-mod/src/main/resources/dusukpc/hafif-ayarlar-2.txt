@@ -1,7 +1,0 @@
-# DusukPC 1.1: ikinci paket. Daha once 1. paketi almis kurulumlara sadece bunlar eklenir.
-# Gercek tam ekran: Windows pencere birlestirme (DWM) yukunu atlar.
-# 1280x720: 1920x1080'e gore ekran karti yaridan az piksel cizer. Monitor desteklemezse oyun kendi cozunurlugune duser.
-fullscreen:true
-fullscreenResolution:1280x720@60:24
-# Mipmap kapali: eski kartta doku okuma yukunu azaltir (uzak bloklar biraz karincali gorunur)
-mipmapLevels:0

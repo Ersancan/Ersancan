@@ -1,0 +1,9 @@
+# DusukPC "ekstrem" seviye: dengeli'nin uzerine yazilir.
+# Yumusak isik kapali: her parca (chunk) yeniden cizilirken isik hesabi cok daha hafif olur,
+# mesale koyunca/kirinca yasanan takilma azalir. Gorunum daha duz olur.
+ao:false
+renderDistance:4
+entityDistanceScaling:0.5
+weatherRadius:3
+# Portal/bulanti gibi tam ekran bozulma efektleri kapali
+screenEffectScale:0.0

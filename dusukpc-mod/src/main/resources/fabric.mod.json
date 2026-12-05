@@ -3,7 +3,7 @@
   "id": "dusukpc",
   "version": "${version}",
   "name": "DusukPC Boost",
-  "description": "Eski/zayif ekran kartlari icin: bugday, havuc, patates gibi ekinleri yari yuzeyle cizer (isteğe bagli cimleri gizler) ve ilk acilista hafif grafik ayarlarini uygular. Minecraft koduna dokunmaz.",
+  "description": "Eski/zayif ekran kartlari icin: ekinleri yari yuzeyle cizer, istege bagli cimleri gizler, ekstrem/dengeli grafik seviyesi, tam ekran dusuk cozunurluk ve FPS siniri ayarlar. Minecraft koduna dokunmaz.",
   "authors": ["Ersancan"],
   "license": "MIT",
   "icon": "assets/dusukpc/icon.png",

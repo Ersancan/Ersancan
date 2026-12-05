@@ -1,8 +1,9 @@
-# DusukPC: zayif ekran karti (GeForce 9500 GT sinifi) icin options.txt degerleri.
-# Sadece ilk acilista bir kez uygulanir; sonra oyun icinden istediginiz gibi degistirebilirsiniz.
+# DusukPC "dengeli" seviye: GeForce 9500 GT sinifi kart icin options.txt degerleri.
+# FPS siniri ve tam ekran cozunurlugu ayri ayarlardir (fps_siniri, tam_ekran_cozunurlugu).
 graphicsPreset:"custom"
 renderDistance:6
 simulationDistance:5
+ao:true
 cutoutLeaves:false
 improvedTransparency:false
 chunkSectionFadeInTime:0.0
@@ -10,11 +11,11 @@ renderClouds:"false"
 weatherRadius:5
 vignette:false
 textureFiltering:0
+mipmapLevels:0
 biomeBlendRadius:0
 entityShadows:false
 particles:2
 entityDistanceScaling:0.75
 prioritizeChunkUpdates:0
 enableVsync:false
-maxFps:60
 menuBackgroundBlurriness:0

@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Matcher;
@@ -25,7 +26,8 @@ import java.util.regex.Pattern;
 /**
  * Oyun baslamadan once calisir. Minecraft sinifina hic dokunmaz; sadece dosya isler:
  * 1) Ekin/cim paketlerini resourcepacks klasorune koyar ve options.txt icinde acar/kapatir.
- * 2) Ilk acilista (bir kez) zayif ekran karti icin hafif grafik ayarlarini options.txt'ye yazar.
+ * 2) config/dusukpc.properties'teki seviye, cozunurluk, FPS siniri ve olcek ayarlarini oyuna yazar.
+ *    Her ayar sadece config'te degistiginde yazilir; oyun icinde yaptiginiz degisiklikler ezilmez.
  * Herhangi bir hata olursa sadece log'a yazar, oyunu asla durdurmaz.
  */
 public final class DusukPC implements PreLaunchEntrypoint {
@@ -33,8 +35,7 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
     static final String PACK_EKIN = "DusukPC-Ekinler.zip";
     static final String PACK_CIM = "DusukPC-Cimsiz.zip";
-    /** Jar icindeki son hafif ayar paketi: dusukpc/hafif-ayarlar.txt (1), hafif-ayarlar-2.txt (2) ... */
-    static final int PRESET_VERSION = 2;
+    static final Pattern RESOLUTION = Pattern.compile("(\\d{3,4})x(\\d{3,4})");
 
     @Override
     public void onPreLaunch() {
@@ -48,9 +49,8 @@ public final class DusukPC implements PreLaunchEntrypoint {
     private void run() throws IOException {
         FabricLoader fl = FabricLoader.getInstance();
         Path gameDir = fl.getGameDir();
-        Path configFile = fl.getConfigDir().resolve("dusukpc.properties");
-
-        Config cfg = Config.load(configFile);
+        Path configDir = fl.getConfigDir();
+        Config cfg = Config.load(configDir.resolve("dusukpc.properties"));
 
         Path packDir = gameDir.resolve("resourcepacks");
         Files.createDirectories(packDir);
@@ -63,6 +63,7 @@ public final class DusukPC implements PreLaunchEntrypoint {
             Integer dataVersion = readDataVersion();
             if (dataVersion == null) {
                 LOG.warn("[DusukPC] options.txt yok ve oyun surumu okunamadi; ayarlar bir sonraki acilista uygulanacak.");
+                cfg.save();
                 return;
             }
             opts = OptionsFile.empty(optionsFile, dataVersion);
@@ -70,31 +71,109 @@ public final class DusukPC implements PreLaunchEntrypoint {
             opts.setStringList("resourcePacks", new ArrayList<>(List.of("vanilla", "fabric")));
         }
 
-        // Paketleri ac/kapat
+        if (cfg.bool("hafif_ayarlar")) {
+            applyLevel(cfg, opts);
+            applyResolution(cfg, opts);
+            applyFpsLimit(cfg, opts);
+            if (fl.isModLoaded("renderscale")) applyRenderScale(cfg, configDir);
+        }
+
+        // Paketleri ac/kapat (seviye cimleri_gizle'yi degistirmis olabilir, o yuzden en son)
         List<String> packs = opts.getStringList("resourcePacks");
         setPack(packs, "file/" + PACK_EKIN, cfg.bool("basit_ekinler"));
         setPack(packs, "file/" + PACK_CIM, cfg.bool("cimleri_gizle"));
         opts.setStringList("resourcePacks", packs);
-        // Eski surumde "uyumsuz" isaretlenmis olabilir; listeden temizle.
         List<String> incompatible = opts.getStringList("incompatibleResourcePacks");
         if (incompatible.removeIf(p -> p.startsWith("file/DusukPC-"))) {
             opts.setStringList("incompatibleResourcePacks", incompatible);
         }
 
-        // Hafif ayarlar: her paket surumu sadece bir kez uygulanir; oyun icindeki degisiklikler ezilmez.
-        if (cfg.bool("hafif_ayarlar")) {
-            int applied = cfg.bool("her_acilista_uygula") ? 0 : cfg.integer("hafif_ayarlar_surumu");
-            for (int v = applied + 1; v <= PRESET_VERSION; v++) {
-                Map<String, String> preset = readPreset(v);
-                preset.forEach(opts::set);
-                LOG.info("[DusukPC] Hafif ayar paketi {} uygulandi ({} ayar).", v, preset.size());
-            }
-            cfg.set("hafif_ayarlar_surumu", Integer.toString(PRESET_VERSION));
-        }
-
         opts.save();
         cfg.save();
-        LOG.info("[DusukPC] Hazir. Basit ekinler: {}, cimler gizli: {}", cfg.bool("basit_ekinler"), cfg.bool("cimleri_gizle"));
+        LOG.info("[DusukPC] Hazir. Seviye: {}, cozunurluk: {}, FPS siniri: {}, basit ekinler: {}, cimler gizli: {}",
+                cfg.get("seviye"), cfg.get("tam_ekran_cozunurlugu"), cfg.get("fps_siniri"),
+                cfg.bool("basit_ekinler"), cfg.bool("cimleri_gizle"));
+    }
+
+    /** seviye=dengeli|ekstrem: config'te degistiginde (veya her_acilista_uygula=true ise) uygulanir. */
+    private static void applyLevel(Config cfg, OptionsFile opts) throws IOException {
+        String level = cfg.get("seviye").toLowerCase(Locale.ROOT);
+        if (!level.equals("dengeli") && !level.equals("ekstrem")) {
+            LOG.warn("[DusukPC] Bilinmeyen seviye '{}', 'ekstrem' kullaniliyor.", level);
+            level = "ekstrem";
+        }
+        if (level.equals(cfg.get("uygulanan_seviye")) && !cfg.bool("her_acilista_uygula")) return;
+
+        Map<String, String> preset = readPreset("dengeli");
+        if (level.equals("ekstrem")) {
+            preset.putAll(readPreset("ekstrem"));
+            // Ekstrem seviyeye ilk geciste cimleri de gizle (sonra config'ten false yapilabilir).
+            if (!"ekstrem".equals(cfg.get("uygulanan_seviye"))) cfg.set("cimleri_gizle", "true");
+        } else if ("ekstrem".equals(cfg.get("uygulanan_seviye"))) {
+            // Ekstremden dengeliye donuste cimler tekrar gorunsun.
+            cfg.set("cimleri_gizle", "false");
+        }
+        preset.forEach(opts::set);
+        cfg.set("uygulanan_seviye", level);
+        LOG.info("[DusukPC] '{}' seviyesi uygulandi ({} ayar).", level, preset.size());
+    }
+
+    /** tam_ekran_cozunurlugu=1280x720 | 1024x768 | 800x600 | kapali */
+    private static void applyResolution(Config cfg, OptionsFile opts) {
+        String value = cfg.get("tam_ekran_cozunurlugu").toLowerCase(Locale.ROOT);
+        if (value.equals(cfg.get("uygulanan_cozunurluk"))) return;
+        if (value.equals("kapali")) {
+            opts.set("fullscreen", "false");
+        } else {
+            Matcher m = RESOLUTION.matcher(value);
+            if (!m.matches()) {
+                LOG.warn("[DusukPC] Gecersiz cozunurluk '{}' (ornek: 1280x720). Degistirilmedi.", value);
+                return;
+            }
+            opts.set("fullscreen", "true");
+            // Monitor bu modu desteklemezse oyun kendi masaustu cozunurlugunde tam ekran acilir.
+            opts.set("fullscreenResolution", m.group(1) + "x" + m.group(2) + "@60:24");
+        }
+        cfg.set("uygulanan_cozunurluk", value);
+    }
+
+    /** fps_siniri=10..260 (260 = sinirsiz) */
+    private static void applyFpsLimit(Config cfg, OptionsFile opts) {
+        String value = cfg.get("fps_siniri");
+        if (value.equals(cfg.get("uygulanan_fps_siniri"))) return;
+        int fps;
+        try {
+            fps = Math.max(10, Math.min(260, Integer.parseInt(value)));
+        } catch (NumberFormatException e) {
+            LOG.warn("[DusukPC] Gecersiz fps_siniri '{}'. Degistirilmedi.", value);
+            return;
+        }
+        opts.set("maxFps", Integer.toString(fps));
+        opts.set("enableVsync", "false");
+        cfg.set("uygulanan_fps_siniri", value);
+    }
+
+    /**
+     * RenderScale modu yukluyse: dunyayi daha dusuk cozunurlukte cizip ekrana buyutur, menuler net kalir.
+     * FSR her zaman kapali yazilir: OpenGL 4.2 ister, GeForce 9500 GT'de calismaz.
+     */
+    private static void applyRenderScale(Config cfg, Path configDir) throws IOException {
+        String value = cfg.get("cozunurluk_olcegi");
+        Path file = configDir.resolve("renderscale.json5");
+        if (value.equals(cfg.get("uygulanan_olcek")) && Files.exists(file)) return;
+        float scale;
+        try {
+            scale = Math.max(0.25f, Math.min(1.0f, Float.parseFloat(value)));
+        } catch (NumberFormatException e) {
+            LOG.warn("[DusukPC] Gecersiz cozunurluk_olcegi '{}'. Degistirilmedi.", value);
+            return;
+        }
+        String json = String.format(Locale.ROOT,
+                "{%n\t\"scale\": %.2f,%n\t\"forceLinear\": true,%n\t\"fsr\": false,%n\t\"irisScale\": -1.0%n}%n", scale);
+        Files.createDirectories(configDir);
+        Files.writeString(file, json, StandardCharsets.UTF_8);
+        cfg.set("uygulanan_olcek", value);
+        LOG.info("[DusukPC] RenderScale olcegi {} yazildi.", scale);
     }
 
     private static void setPack(List<String> packs, String id, boolean enabled) {
@@ -115,10 +194,9 @@ public final class DusukPC implements PreLaunchEntrypoint {
         Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    private static Map<String, String> readPreset(int version) throws IOException {
+    private static Map<String, String> readPreset(String name) throws IOException {
         Map<String, String> out = new LinkedHashMap<>();
-        String name = version == 1 ? "hafif-ayarlar.txt" : "hafif-ayarlar-" + version + ".txt";
-        try (InputStream in = DusukPC.class.getResourceAsStream("/dusukpc/" + name)) {
+        try (InputStream in = DusukPC.class.getResourceAsStream("/dusukpc/seviye-" + name + ".txt")) {
             if (in == null) return out;
             for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
                 line = line.strip();
@@ -144,6 +222,19 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
     /** config/dusukpc.properties */
     static final class Config {
+        private static final String[][] DEFAULTS = {
+                {"seviye", "ekstrem"},
+                {"tam_ekran_cozunurlugu", "1280x720"},
+                {"fps_siniri", "120"},
+                {"cozunurluk_olcegi", "0.75"},
+                {"basit_ekinler", "true"},
+                {"cimleri_gizle", "false"},
+                {"hafif_ayarlar", "true"},
+                {"her_acilista_uygula", "false"},
+        };
+        private static final String[] INTERNAL = {
+                "uygulanan_seviye", "uygulanan_cozunurluk", "uygulanan_fps_siniri", "uygulanan_olcek"};
+
         private final Path file;
         private final Properties props = new Properties();
 
@@ -156,45 +247,42 @@ public final class DusukPC implements PreLaunchEntrypoint {
                     c.props.load(r);
                 }
             }
-            c.props.putIfAbsent("basit_ekinler", "true");
-            c.props.putIfAbsent("cimleri_gizle", "false");
-            c.props.putIfAbsent("hafif_ayarlar", "true");
-            c.props.putIfAbsent("her_acilista_uygula", "false");
-            // 1.0.0'dan gecis: "uygulandi=true" ise 1. paket zaten uygulanmis demektir.
-            String old = (String) c.props.remove("hafif_ayarlar_uygulandi");
-            c.props.putIfAbsent("hafif_ayarlar_surumu", Boolean.parseBoolean(old) ? "1" : "0");
+            for (String[] d : DEFAULTS) c.props.putIfAbsent(d[0], d[1]);
+            // 1.0/1.1'den kalan eski anahtarlar
+            c.props.remove("hafif_ayarlar_uygulandi");
+            c.props.remove("hafif_ayarlar_surumu");
             return c;
         }
 
-        boolean bool(String key) { return Boolean.parseBoolean(props.getProperty(key, "false").strip()); }
+        String get(String key) { return props.getProperty(key, "").strip(); }
 
-        int integer(String key) {
-            try {
-                return Integer.parseInt(props.getProperty(key, "0").strip());
-            } catch (NumberFormatException e) {
-                return 0;
-            }
-        }
+        boolean bool(String key) { return Boolean.parseBoolean(get(key)); }
 
         void set(String key, String value) { props.setProperty(key, value); }
 
         void save() throws IOException {
             Files.createDirectories(file.getParent());
-            String text = String.join("\n",
-                    "# DusukPC Boost ayarlari. Degistirdikten sonra oyunu yeniden baslatin.",
-                    "# basit_ekinler=true   -> bugday/havuc/patates/pancar/nether wart 8 yerine 4 yuzeyle cizilir",
-                    "# cimleri_gizle=true   -> cim, egrelti ve calilar hic cizilmez (en yuksek FPS, gorunum degisir)",
-                    "# hafif_ayarlar=true   -> hafif grafik ayarlarini uygular (her ayar paketi sadece bir kez)",
-                    "# her_acilista_uygula=true -> hafif ayarlari her acilista tekrar uygular (oyun icindeki degisiklikleri ezer)",
-                    "# hafif_ayarlar_surumu=0 yaparsaniz tum hafif ayarlar bir kez daha uygulanir",
-                    "basit_ekinler=" + props.getProperty("basit_ekinler"),
-                    "cimleri_gizle=" + props.getProperty("cimleri_gizle"),
-                    "hafif_ayarlar=" + props.getProperty("hafif_ayarlar"),
-                    "her_acilista_uygula=" + props.getProperty("her_acilista_uygula"),
-                    "hafif_ayarlar_surumu=" + props.getProperty("hafif_ayarlar_surumu"),
-                    "");
+            StringBuilder sb = new StringBuilder();
+            sb.append("# DusukPC Boost ayarlari. Degistirdikten sonra oyunu yeniden baslatin.\n");
+            sb.append("# Her ayar sadece burada degistirildiginde oyuna yazilir; oyun icindeki degisiklikleriniz ezilmez.\n#\n");
+            sb.append("# seviye=ekstrem|dengeli\n");
+            sb.append("#   ekstrem: yumusak isik kapali, gorus 4, varliklar %50, hava efekti en az, cimler gizli\n");
+            sb.append("#   dengeli: yumusak isik acik, gorus 6, varliklar %75, cimler gorunur\n");
+            sb.append("# tam_ekran_cozunurlugu=1280x720 | 1024x768 | 800x600 | kapali (kapali = pencere modu)\n");
+            sb.append("#   Daha dusuk = daha cok FPS. 1024x768 ve 800x600 ekrana yayilir (gorunum biraz genisler).\n");
+            sb.append("# fps_siniri=120 (10-260, 260 = sinirsiz)\n");
+            sb.append("# cozunurluk_olcegi=0.75 (sadece RenderScale modu yukluyse: 0.5 = dunya yari cozunurlukte cizilir)\n");
+            sb.append("# basit_ekinler=true -> bugday/havuc/patates/pancar 8 yerine 4 yuzeyle cizilir\n");
+            sb.append("# cimleri_gizle=true -> cim, egrelti ve calilar hic cizilmez\n");
+            sb.append("# hafif_ayarlar=false -> mod hicbir oyun ayarina dokunmaz\n");
+            sb.append("# her_acilista_uygula=true -> seviye ayarlarini her acilista tekrar yazar\n");
+            sb.append("# uygulanan_* satirlarini silerseniz o ayar bir sonraki acilista tekrar uygulanir.\n");
+            for (String[] d : DEFAULTS) sb.append(d[0]).append('=').append(get(d[0])).append('\n');
+            for (String k : INTERNAL) {
+                if (props.containsKey(k)) sb.append(k).append('=').append(get(k)).append('\n');
+            }
             try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                w.write(text);
+                w.write(sb.toString());
             }
         }
     }
