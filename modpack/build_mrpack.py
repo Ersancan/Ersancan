@@ -11,7 +11,7 @@ import json, os, sys, urllib.request, urllib.parse, zipfile
 
 UA = {'User-Agent': 'dusukpc-mrpack-builder/1.0'}
 MODS = ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling', 'dynamic-fps']
-PACK_VERSION = '1.0.0'
+PACK_VERSION = '1.1.0'
 
 
 def get(url):

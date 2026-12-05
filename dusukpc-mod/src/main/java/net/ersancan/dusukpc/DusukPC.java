@@ -33,6 +33,8 @@ public final class DusukPC implements PreLaunchEntrypoint {
 
     static final String PACK_EKIN = "DusukPC-Ekinler.zip";
     static final String PACK_CIM = "DusukPC-Cimsiz.zip";
+    /** Jar icindeki son hafif ayar paketi: dusukpc/hafif-ayarlar.txt (1), hafif-ayarlar-2.txt (2) ... */
+    static final int PRESET_VERSION = 2;
 
     @Override
     public void onPreLaunch() {
@@ -79,14 +81,15 @@ public final class DusukPC implements PreLaunchEntrypoint {
             opts.setStringList("incompatibleResourcePacks", incompatible);
         }
 
-        // Hafif ayarlar: varsayilan olarak sadece ilk acilista bir kez
-        boolean applyPreset = cfg.bool("hafif_ayarlar")
-                && (!cfg.bool("hafif_ayarlar_uygulandi") || cfg.bool("her_acilista_uygula"));
-        if (applyPreset) {
-            Map<String, String> preset = readPreset();
-            preset.forEach(opts::set);
-            cfg.set("hafif_ayarlar_uygulandi", "true");
-            LOG.info("[DusukPC] Hafif grafik ayarlari uygulandi ({} ayar).", preset.size());
+        // Hafif ayarlar: her paket surumu sadece bir kez uygulanir; oyun icindeki degisiklikler ezilmez.
+        if (cfg.bool("hafif_ayarlar")) {
+            int applied = cfg.bool("her_acilista_uygula") ? 0 : cfg.integer("hafif_ayarlar_surumu");
+            for (int v = applied + 1; v <= PRESET_VERSION; v++) {
+                Map<String, String> preset = readPreset(v);
+                preset.forEach(opts::set);
+                LOG.info("[DusukPC] Hafif ayar paketi {} uygulandi ({} ayar).", v, preset.size());
+            }
+            cfg.set("hafif_ayarlar_surumu", Integer.toString(PRESET_VERSION));
         }
 
         opts.save();
@@ -112,9 +115,10 @@ public final class DusukPC implements PreLaunchEntrypoint {
         Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    private static Map<String, String> readPreset() throws IOException {
+    private static Map<String, String> readPreset(int version) throws IOException {
         Map<String, String> out = new LinkedHashMap<>();
-        try (InputStream in = DusukPC.class.getResourceAsStream("/dusukpc/hafif-ayarlar.txt")) {
+        String name = version == 1 ? "hafif-ayarlar.txt" : "hafif-ayarlar-" + version + ".txt";
+        try (InputStream in = DusukPC.class.getResourceAsStream("/dusukpc/" + name)) {
             if (in == null) return out;
             for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
                 line = line.strip();
@@ -156,11 +160,21 @@ public final class DusukPC implements PreLaunchEntrypoint {
             c.props.putIfAbsent("cimleri_gizle", "false");
             c.props.putIfAbsent("hafif_ayarlar", "true");
             c.props.putIfAbsent("her_acilista_uygula", "false");
-            c.props.putIfAbsent("hafif_ayarlar_uygulandi", "false");
+            // 1.0.0'dan gecis: "uygulandi=true" ise 1. paket zaten uygulanmis demektir.
+            String old = (String) c.props.remove("hafif_ayarlar_uygulandi");
+            c.props.putIfAbsent("hafif_ayarlar_surumu", Boolean.parseBoolean(old) ? "1" : "0");
             return c;
         }
 
         boolean bool(String key) { return Boolean.parseBoolean(props.getProperty(key, "false").strip()); }
+
+        int integer(String key) {
+            try {
+                return Integer.parseInt(props.getProperty(key, "0").strip());
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
 
         void set(String key, String value) { props.setProperty(key, value); }
 
@@ -170,14 +184,14 @@ public final class DusukPC implements PreLaunchEntrypoint {
                     "# DusukPC Boost ayarlari. Degistirdikten sonra oyunu yeniden baslatin.",
                     "# basit_ekinler=true   -> bugday/havuc/patates/pancar/nether wart 8 yerine 4 yuzeyle cizilir",
                     "# cimleri_gizle=true   -> cim, egrelti ve calilar hic cizilmez (en yuksek FPS, gorunum degisir)",
-                    "# hafif_ayarlar=true   -> ilk acilista hafif grafik ayarlarini uygular",
+                    "# hafif_ayarlar=true   -> hafif grafik ayarlarini uygular (her ayar paketi sadece bir kez)",
                     "# her_acilista_uygula=true -> hafif ayarlari her acilista tekrar uygular (oyun icindeki degisiklikleri ezer)",
-                    "# hafif_ayarlar_uygulandi=false yaparsaniz ayarlar bir kez daha uygulanir",
+                    "# hafif_ayarlar_surumu=0 yaparsaniz tum hafif ayarlar bir kez daha uygulanir",
                     "basit_ekinler=" + props.getProperty("basit_ekinler"),
                     "cimleri_gizle=" + props.getProperty("cimleri_gizle"),
                     "hafif_ayarlar=" + props.getProperty("hafif_ayarlar"),
                     "her_acilista_uygula=" + props.getProperty("her_acilista_uygula"),
-                    "hafif_ayarlar_uygulandi=" + props.getProperty("hafif_ayarlar_uygulandi"),
+                    "hafif_ayarlar_surumu=" + props.getProperty("hafif_ayarlar_surumu"),
                     "");
             try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 w.write(text);
